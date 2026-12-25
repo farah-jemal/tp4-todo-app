@@ -1,0 +1,19 @@
+.aurora-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(248, 250, 252, 0.9);
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+
+.aurora-checkbox {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: #ec4899;
+  cursor: pointer;
+}

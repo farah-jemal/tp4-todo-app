@@ -1,0 +1,7 @@
+﻿node_modules/
+**/node_modules/
+todo-frontend/dist/
+todo-frontend/.angular/
+.env
+.DS_Store
+Thumbs.db

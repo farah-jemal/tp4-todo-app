@@ -1,0 +1,97 @@
+@if (todo) {
+  <div class="aurora-modal-backdrop" (click)="close()">
+    <div class="aurora-modal-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="updateTaskTitle">
+      <div class="aurora-modal-header">
+        <div class="d-flex align-items-center gap-3">
+          <span class="modal-badge-icon">
+            <fa-icon [icon]="faPenToSquare"></fa-icon>
+          </span>
+          <div>
+            <span class="modal-kicker">Edit Mode</span>
+            <h2 id="updateTaskTitle" class="modal-title mb-0">Update Task</h2>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="close()" aria-label="Close modal">
+          <fa-icon [icon]="faXmark"></fa-icon>
+        </button>
+      </div>
+
+      <form #updateForm="ngForm" (ngSubmit)="updateTodo(updateForm)" novalidate>
+        <div class="aurora-modal-body">
+          @if (errorMessage()) {
+            <div class="aurora-alert-error mb-3">{{ errorMessage() }}</div>
+          }
+
+          <div class="aurora-field mb-3">
+            <label for="updateTodoName" class="aurora-label">Title</label>
+            <input
+              id="updateTodoName"
+              name="name"
+              type="text"
+              class="form-control aurora-input"
+              required
+              minlength="2"
+              [(ngModel)]="name"
+              #uNameCtrl="ngModel"
+            />
+            @if (uNameCtrl.invalid && (uNameCtrl.dirty || uNameCtrl.touched)) {
+              <small class="field-error">Title must be at least 2 characters.</small>
+            }
+          </div>
+
+          <div class="aurora-field mb-3">
+            <label for="updateTodoDate" class="aurora-label">Due Date</label>
+            <input
+              id="updateTodoDate"
+              name="endDate"
+              type="date"
+              class="form-control aurora-input"
+              required
+              [(ngModel)]="endDate"
+              #uDateCtrl="ngModel"
+            />
+            @if (uDateCtrl.invalid && (uDateCtrl.dirty || uDateCtrl.touched)) {
+              <small class="field-error">Please select a valid due date.</small>
+            }
+          </div>
+
+          <div class="aurora-field mb-3">
+            <label for="updateTodoDesc" class="aurora-label">Description</label>
+            <textarea
+              id="updateTodoDesc"
+              name="description"
+              rows="4"
+              class="form-control aurora-input"
+              required
+              [(ngModel)]="description"
+              #uDescCtrl="ngModel"
+            ></textarea>
+            @if (uDescCtrl.invalid && (uDescCtrl.dirty || uDescCtrl.touched)) {
+              <small class="field-error">Description is required.</small>
+            }
+          </div>
+
+          <label class="aurora-switch-row">
+            <input type="checkbox" name="done" [(ngModel)]="done" class="aurora-checkbox" />
+            <span>Mark this task as completed</span>
+          </label>
+        </div>
+
+        <div class="aurora-modal-footer">
+          <button type="button" class="btn btn-outline-light aurora-btn-ghost" (click)="close()">
+            Cancel
+          </button>
+          <button type="submit" class="btn aurora-btn-primary" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              Updating...
+            } @else {
+              <fa-icon [icon]="faPenToSquare" class="me-2"></fa-icon>
+              Update
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

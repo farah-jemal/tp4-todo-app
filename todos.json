@@ -1,0 +1,37 @@
+[
+  {
+    "name": "first todo",
+    "description": "this is my first todo",
+    "done": false,
+    "creation_date": "2026-11-25",
+    "end_date": "2026-11-28"
+  },
+  {
+    "name": "prepare presentation",
+    "description": "create slides for Monday's meeting",
+    "done": false,
+    "creation_date": "2026-11-27",
+    "end_date": "2026-12-05"
+  },
+  {
+    "name": "finish module",
+    "description": "complete the finance module for students",
+    "done": false,
+    "creation_date": "2026-11-27",
+    "end_date": "2026-12-10"
+  },
+  {
+    "name": "code review",
+    "description": "review new API implementation",
+    "done": false,
+    "creation_date": "2026-11-24",
+    "end_date": "2026-12-04"
+  },
+  {
+    "name": "update documentation",
+    "description": "update user guide and deployment instructions",
+    "done": false,
+    "creation_date": "2026-11-26",
+    "end_date": "2026-12-08"
+  }
+]

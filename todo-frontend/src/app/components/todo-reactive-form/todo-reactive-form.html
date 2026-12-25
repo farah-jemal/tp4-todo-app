@@ -1,0 +1,156 @@
+<section class="auth-stage container py-5">
+  <div class="auth-glass-card">
+    <div class="auth-showcase-pane">
+      <div class="showcase-badge">
+        <fa-icon [icon]="faShieldHalved"></fa-icon>
+        <span>TP4 MEAN Security Gate</span>
+      </div>
+
+      <h2 class="showcase-title">
+        Organize your ideas with <span class="aurora-text">clarity &amp; velocity</span>.
+      </h2>
+      <p class="showcase-copy">
+        Protected by token-based session authorization and backed directly by your Express + MongoDB
+        <code>tododb</code> workspace.
+      </p>
+
+      <ul class="showcase-features">
+        <li>
+          <fa-icon [icon]="faCheckCircle"></fa-icon>
+          <span>Real-time CRUD synced with MongoDB Compass</span>
+        </li>
+        <li>
+          <fa-icon [icon]="faCheckCircle"></fa-icon>
+          <span>Deadline urgency detection via custom Angular Pipe</span>
+        </li>
+        <li>
+          <fa-icon [icon]="faCheckCircle"></fa-icon>
+          <span>Interactive hover elevation via custom <code>app-todo</code> Directive</span>
+        </li>
+      </ul>
+
+      <div class="demo-creds-box">
+        <div class="demo-creds-header">
+          <span>Default TP4 Account</span>
+          <button type="button" class="demo-fill-btn" (click)="fillDemoCredentials()">
+            <fa-icon [icon]="faWandMagicSparkles" class="me-1"></fa-icon>
+            Auto-fill
+          </button>
+        </div>
+        <div class="demo-creds-values">
+          <span>Login: <code>mail@gmail.com</code></span>
+          <span>Password: <code>bingo</code></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-pane">
+      <div class="auth-mode-tabs">
+        <button
+          type="button"
+          class="mode-tab"
+          [class.active]="mode() === 'login'"
+          (click)="switchMode('login')"
+        >
+          Sign In
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          [class.active]="mode() === 'register'"
+          (click)="switchMode('register')"
+        >
+          Create Account
+        </button>
+      </div>
+
+      <h3 class="form-pane-title">
+        {{ mode() === 'login' ? 'Sign in to My Todo List' : 'Create your Workspace Account' }}
+      </h3>
+      <p class="form-pane-subtitle">
+        {{
+          mode() === 'login'
+            ? 'Enter your credentials to unlock the todo workspace.'
+            : 'Register a new user in MongoDB tododb.users.'
+        }}
+      </p>
+
+      @if (errorMessage()) {
+        <div class="aurora-alert-error mb-3">{{ errorMessage() }}</div>
+      }
+
+      <form [formGroup]="authForm" (ngSubmit)="onSubmit()" novalidate>
+        @if (mode() === 'register') {
+          <div class="aurora-field mb-3">
+            <label for="authFullName" class="aurora-label">Full Name</label>
+            <div class="input-icon-wrap">
+              <fa-icon [icon]="faUser" class="field-icon"></fa-icon>
+              <input
+                id="authFullName"
+                type="text"
+                formControlName="fullName"
+                class="form-control aurora-input ps-5"
+                placeholder="Farah Jmal"
+              />
+            </div>
+          </div>
+        }
+
+        <div class="aurora-field mb-3">
+          <label for="authLogin" class="aurora-label">Login</label>
+          <div class="input-icon-wrap">
+            <fa-icon [icon]="faEnvelope" class="field-icon"></fa-icon>
+            <input
+              id="authLogin"
+              type="text"
+              formControlName="login"
+              class="form-control aurora-input ps-5"
+              placeholder="mail@gmail.com"
+            />
+          </div>
+          @if (authForm.controls['login'].invalid && (authForm.controls['login'].dirty || authForm.controls['login'].touched)) {
+            <small class="field-error">Please enter a valid login (at least 3 characters).</small>
+          }
+        </div>
+
+        <div class="aurora-field mb-4">
+          <label for="authPassword" class="aurora-label">Password</label>
+          <div class="input-icon-wrap">
+            <fa-icon [icon]="faLock" class="field-icon"></fa-icon>
+            <input
+              id="authPassword"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              class="form-control aurora-input ps-5 pe-5"
+              placeholder="•••••"
+            />
+            <button
+              type="button"
+              class="password-eye-btn"
+              (click)="togglePasswordVisibility()"
+              aria-label="Toggle password visibility"
+            >
+              <fa-icon [icon]="showPassword() ? faEyeSlash : faEye"></fa-icon>
+            </button>
+          </div>
+          @if (authForm.controls['password'].invalid && (authForm.controls['password'].dirty || authForm.controls['password'].touched)) {
+            <small class="field-error">Password is required (min 3 characters).</small>
+          }
+        </div>
+
+        <button type="submit" class="btn aurora-btn-primary w-100 py-2" [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Authenticating...
+          } @else {
+            <fa-icon
+              [icon]="mode() === 'login' ? faArrowRightToBracket : faUserPlus"
+              class="me-2"
+            ></fa-icon>
+            {{ mode() === 'login' ? 'Login' : 'Create Account' }}
+          }
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,85 @@
+@if (todo) {
+  <div class="aurora-modal-backdrop" (click)="close()">
+    <div class="aurora-modal-card detail-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="aurora-modal-header">
+        <div class="d-flex align-items-center gap-3">
+          <span class="modal-badge-icon">
+            <fa-icon [icon]="faClock"></fa-icon>
+          </span>
+          <div>
+            <span class="modal-kicker">Task Details</span>
+            <h2 id="detailTitle" class="modal-title mb-0">{{ todo.name }}</h2>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="close()" aria-label="Close modal">
+          <fa-icon [icon]="faXmark"></fa-icon>
+        </button>
+      </div>
+
+      <div class="aurora-modal-body">
+        <div class="detail-status-banner" [class.is-done]="todo.done">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+              <span class="status-label-title">Completion Status</span>
+              <p class="status-subtext mb-0">
+                {{ todo.done ? 'Completed! Click the check icon to reopen.' : 'In progress — click the check icon to mark Done.' }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="done-toggle-chip"
+              [class.done-active]="todo.done"
+              [disabled]="isUpdating()"
+              (click)="updateTodo(todo)"
+              title="Toggle done status"
+            >
+              <span class="fw-semibold">Done</span>
+              <fa-icon
+                [icon]="faCheck"
+                class="done-check-icon"
+                [style.color]="todo.done ? '#22c55e' : '#ef4444'"
+              ></fa-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-dates-grid">
+          <div class="detail-date-box">
+            <div class="date-box-label">
+              <fa-icon [icon]="faCalendarPlus"></fa-icon>
+              <span>Created On</span>
+            </div>
+            <div class="date-box-value">
+              {{ todo.creation_date ? (todo.creation_date | date: 'EEEE, MMMM d, y') : 'Not specified' }}
+            </div>
+          </div>
+
+          <div class="detail-date-box">
+            <div class="date-box-label">
+              <fa-icon [icon]="faCalendarCheck"></fa-icon>
+              <span>Due Date</span>
+            </div>
+            <div class="date-box-value">
+              {{ todo.end_date ? (todo.end_date | date: 'EEEE, MMMM d, y') : 'No deadline' }}
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-description-box">
+          <span class="desc-label">Description</span>
+          <p class="desc-content mb-0">{{ todo.description }}</p>
+        </div>
+      </div>
+
+      <div class="aurora-modal-footer">
+        <button type="button" class="btn btn-outline-light aurora-btn-ghost" (click)="close()">
+          Close
+        </button>
+        <button type="button" class="btn aurora-btn-primary" (click)="onEditClick()">
+          <fa-icon [icon]="faPenToSquare" class="me-2"></fa-icon>
+          Edit Task
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,47 @@
+<header class="container-fluid container-head-bar">
+  <div class="head-bar-inner container">
+    <div class="brand-cluster" (click)="goToTodoList()" role="button" tabindex="0">
+      <div class="brand-logo-orb">
+        <fa-icon [icon]="faCheckDouble"></fa-icon>
+      </div>
+      <div>
+        <h1 class="brand-title mb-0">My Todo List</h1>
+        <span class="brand-subtitle">MEAN Stack · MongoDB Studio</span>
+      </div>
+    </div>
+
+    <nav class="head-actions">
+      @if (isAuthenticated()) {
+        <div class="session-pill d-none d-md-inline-flex">
+          <span class="session-avatar">{{ userInitial() }}</span>
+          <span class="session-email">{{ currentLogin() }}</span>
+          @if (totalCount() > 0) {
+            <span class="session-progress">{{ doneCount() }}/{{ totalCount() }}</span>
+          }
+        </div>
+      }
+
+      <button (click)="goToTodoList()" class="btn btn-dark nav-pill-btn">
+        <fa-icon [icon]="faListCheck" class="me-2"></fa-icon>
+        <span>Todos</span>
+      </button>
+
+      <button (click)="goToNewTodo()" class="btn btn-dark nav-pill-btn nav-new-btn">
+        <fa-icon [icon]="faPlus" class="me-2"></fa-icon>
+        <span>New</span>
+      </button>
+
+      <button
+        (click)="goToSignIn()"
+        class="btn btn-dark nav-pill-btn"
+        [class.nav-signout-btn]="isAuthenticated()"
+      >
+        <fa-icon
+          [icon]="isAuthenticated() ? faRightFromBracket : faRightToBracket"
+          class="me-2"
+        ></fa-icon>
+        <span>{{ isAuthenticated() ? 'Sign Out' : 'Sign In' }}</span>
+      </button>
+    </nav>
+  </div>
+</header>

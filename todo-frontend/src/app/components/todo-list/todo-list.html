@@ -1,0 +1,304 @@
+<section class="workspace-shell container py-4">
+  <!-- Floating Toast -->
+  @if (toast()) {
+    <div class="aurora-toast" [ngClass]="'toast-' + toast()!.type" role="status">
+      <span class="toast-dot"></span>
+      <span>{{ toast()!.message }}</span>
+      @if (toast()!.undoTodo) {
+        <button type="button" class="toast-undo-btn" (click)="undoDelete(toast()!.undoTodo!)">
+          Undo
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Hero Productivity Dashboard -->
+  <div class="hero-dashboard-card mb-4">
+    <div class="hero-main-row">
+      <div class="hero-text-col">
+        <span class="hero-eyebrow">MEAN Stack Workspace · Live MongoDB Sync</span>
+        <h2 class="hero-heading">Welcome back, <span class="gradient-name">{{ userName() }}</span></h2>
+        <p class="hero-subtext mb-0">
+          Hover any task for dynamic elevation, click the status badge to toggle completion, or inspect urgent deadlines highlighted in red.
+        </p>
+      </div>
+
+      <div class="progress-ring-panel">
+        <svg class="progress-ring-svg" width="88" height="88" viewBox="0 0 88 88">
+          <defs>
+            <linearGradient id="auroraRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f43f5e" />
+              <stop offset="50%" stop-color="#ec4899" />
+              <stop offset="100%" stop-color="#6366f1" />
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="44" cy="44" r="36" />
+          <circle
+            class="ring-fill"
+            cx="44"
+            cy="44"
+            r="36"
+            [style.strokeDasharray]="ringCircumference"
+            [style.strokeDashoffset]="ringDashOffset()"
+          />
+        </svg>
+        <div class="ring-center-label">
+          <span class="ring-percent">{{ completionRate() }}%</span>
+          <span class="ring-caption">Done</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive KPI Cards -->
+    <div class="kpi-grid mt-4">
+      <button type="button" class="kpi-pill" [class.kpi-active]="activeFilter() === 'all'" (click)="setFilter('all')">
+        <div class="kpi-icon kpi-total">
+          <fa-icon [icon]="faList"></fa-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ totalCount() }}</span>
+          <span class="kpi-label">Total Tasks</span>
+        </div>
+      </button>
+
+      <button type="button" class="kpi-pill" [class.kpi-active]="activeFilter() === 'active'" (click)="setFilter('active')">
+        <div class="kpi-icon kpi-pending">
+          <fa-icon [icon]="faClock"></fa-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ pendingCount() }}</span>
+          <span class="kpi-label">Pending</span>
+        </div>
+      </button>
+
+      <button type="button" class="kpi-pill" [class.kpi-active]="activeFilter() === 'done'" (click)="setFilter('done')">
+        <div class="kpi-icon kpi-done">
+          <fa-icon [icon]="faCheckDouble"></fa-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ doneCount() }}</span>
+          <span class="kpi-label">Completed</span>
+        </div>
+      </button>
+
+      <button type="button" class="kpi-pill" [class.kpi-active]="activeFilter() === 'urgent'" (click)="setFilter('urgent')">
+        <div class="kpi-icon kpi-urgent">
+          <fa-icon [icon]="faFire"></fa-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ urgentCount() }}</span>
+          <span class="kpi-label">Urgent (&lt; 2d)</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search, Filter & Action Toolbar -->
+  <div class="toolbar-panel mb-4">
+    <div class="search-wrap">
+      <fa-icon [icon]="faMagnifyingGlass" class="search-icon"></fa-icon>
+      <input
+        #searchInput
+        type="search"
+        class="form-control aurora-search-input"
+        placeholder="Search tasks (press / to focus, N for new)..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+      />
+    </div>
+
+    <div class="toolbar-controls">
+      <div class="filter-chip-group" role="group" aria-label="Filter tasks">
+        <button type="button" class="filter-chip" [class.active]="activeFilter() === 'all'" (click)="setFilter('all')">All</button>
+        <button type="button" class="filter-chip" [class.active]="activeFilter() === 'active'" (click)="setFilter('active')">Active</button>
+        <button type="button" class="filter-chip" [class.active]="activeFilter() === 'done'" (click)="setFilter('done')">Done</button>
+        <button type="button" class="filter-chip chip-urgent" [class.active]="activeFilter() === 'urgent'" (click)="setFilter('urgent')">Urgent</button>
+      </div>
+
+      <div class="sort-wrap">
+        <fa-icon [icon]="faArrowUpWideShort" class="sort-icon"></fa-icon>
+        <select
+          class="form-select aurora-select"
+          aria-label="Sort tasks"
+          [ngModel]="sortBy()"
+          (ngModelChange)="sortBy.set($event)"
+        >
+          <option value="end_date">Due Date</option>
+          <option value="newest">Newest Created</option>
+          <option value="name">Title (A–Z)</option>
+          <option value="status">Status</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="action-icon-btn"
+        (click)="refreshFromDb()"
+        [disabled]="isRefreshing()"
+        title="Sync with MongoDB"
+        aria-label="Sync with MongoDB"
+      >
+        <fa-icon [icon]="faRotate" [class.fa-spin]="isRefreshing()"></fa-icon>
+      </button>
+
+      <button type="button" class="btn aurora-btn-primary add-task-cta" (click)="showNewTodoModal()">
+        <fa-icon [icon]="faPlus" class="me-2"></fa-icon>
+        New Task
+      </button>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  @if (errorMessage()) {
+    <div class="aurora-alert-error d-flex align-items-center justify-content-between gap-3 mb-4">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-light" (click)="loadTodos()">
+        <fa-icon [icon]="faRotate" class="me-1"></fa-icon>
+        Retry
+      </button>
+    </div>
+  }
+
+  <!-- Loading Skeleton -->
+  @if (isLoading()) {
+    <div class="todo-grid">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="todo-skeleton"></div>
+      }
+    </div>
+  } @else if (filteredTodos().length === 0) {
+    <div class="empty-state-card">
+      <div class="empty-orb">
+        <fa-icon [icon]="faCheckDouble"></fa-icon>
+      </div>
+      <h3>No matching tasks found</h3>
+      <p class="text-muted-aurora mb-3">
+        @if (totalCount() === 0) {
+          Your workspace is clear. Create your first MongoDB task to get started!
+        } @else {
+          Try adjusting your search or filter selection.
+        }
+      </p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        @if (searchQuery() || activeFilter() !== 'all') {
+          <button type="button" class="btn btn-outline-light aurora-btn-ghost" (click)="searchQuery.set(''); setFilter('all')">
+            Reset Filters
+          </button>
+        }
+        <button type="button" class="btn aurora-btn-primary" (click)="showNewTodoModal()">
+          <fa-icon [icon]="faPlus" class="me-2"></fa-icon>
+          Create Task
+        </button>
+      </div>
+    </div>
+  } @else {
+    <!-- Todo Cards Grid with Directive app-todo & Pipe todo -->
+    <div class="todo-grid">
+      @for (todo of filteredTodos(); track todo._id; let idx = $index) {
+        <article
+          class="todo-card"
+          app-todo
+          [ngClass]="todo | todo"
+          [class.todo-completed]="todo.done"
+          [style.animation-delay]="(idx * 45) + 'ms'"
+        >
+          <div class="todo-card-left">
+            <!-- TP4 Front Status Icon: Red faX (not done) or Green faCheck (done) -->
+            <button
+              type="button"
+              class="status-badge-btn"
+              [class.is-done]="todo.done"
+              (click)="toggleQuickDone(todo, $event)"
+              [title]="todo.done ? 'Completed — click to reopen' : 'Not done — click to mark complete'"
+            >
+              <fa-icon
+                [icon]="todo.done ? faCheck : faX"
+                [style.color]="todo.done ? '#22c55e' : '#ef4444'"
+              ></fa-icon>
+            </button>
+
+            <div class="todo-card-content" (click)="showDetail(todo)">
+              <div class="todo-title-row">
+                <h3 class="todo-title mb-0">{{ todo.name }}</h3>
+                <span class="due-pill" [class.due-pill-urgent]="isTodoUrgent(todo)" [class.due-pill-done]="todo.done">
+                  <fa-icon [icon]="isTodoUrgent(todo) ? faFire : faCalendarDay" class="me-1"></fa-icon>
+                  {{ getDueBadgeLabel(todo) }}
+                </span>
+              </div>
+
+              <p class="todo-desc-preview mb-2">{{ todo.description }}</p>
+
+              <div class="todo-meta-row">
+                <span class="meta-date">
+                  Due: {{ todo.end_date ? (todo.end_date | date: 'MMM d, y') : '—' }}
+                </span>
+                @if (todo.creation_date) {
+                  <span class="meta-dot">•</span>
+                  <span class="meta-date">
+                    Created: {{ todo.creation_date | date: 'MMM d, y' }}
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- TP4 Action Icons: faList, faPenToSquare, faTrash -->
+          <div class="todo-actions">
+            <button
+              type="button"
+              class="action-icon-btn action-detail"
+              (click)="showDetail(todo)"
+              title="Task Details"
+              aria-label="View task details"
+            >
+              <fa-icon [icon]="faList"></fa-icon>
+            </button>
+            <button
+              type="button"
+              class="action-icon-btn action-edit"
+              (click)="showUpdate(todo)"
+              title="Edit Task"
+              aria-label="Edit task"
+            >
+              <fa-icon [icon]="faPenToSquare"></fa-icon>
+            </button>
+            <button
+              type="button"
+              class="action-icon-btn action-delete"
+              (click)="deleteTodo(todo)"
+              title="Delete Task"
+              aria-label="Delete task"
+            >
+              <fa-icon [icon]="faTrash"></fa-icon>
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- Child Modals inside todo-list (per TP4 Sections 7, 8, 9) -->
+  @if (isDetailVisible()) {
+    <app-todo-detail
+      [todo]="selectedTodo()"
+      (closeModal)="closeDetail()"
+      (todoUpdated)="onTodoUpdated($event)"
+      (editRequested)="showUpdate($event)"
+    ></app-todo-detail>
+  }
+
+  @if (isNewModalVisible()) {
+    <app-todo-template-driven-form
+      (closeModal)="closeNewTodoModal()"
+      (todoAdded)="onTodoAdded($event)"
+    ></app-todo-template-driven-form>
+  }
+
+  @if (isUpdateModalVisible()) {
+    <app-update-todo
+      [todo]="todoToUpdate()"
+      (closeModal)="closeUpdateModal()"
+      (todoUpdated)="onTodoUpdated($event)"
+    ></app-update-todo>
+  }
+</section>

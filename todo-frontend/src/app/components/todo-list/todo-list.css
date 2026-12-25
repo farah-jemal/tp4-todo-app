@@ -1,0 +1,172 @@
+.todo-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.todo-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 1.25rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(31, 25, 56, 0.84), rgba(20, 16, 38, 0.88));
+  border: 2px solid rgba(255, 255, 255, 0.09);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.25s ease;
+  animation: cardSlideIn 0.35s ease backwards;
+}
+
+.todo-card:hover {
+  transform: translateY(-2px);
+}
+
+.todo-card.todo-completed {
+  background: linear-gradient(135deg, rgba(22, 42, 40, 0.68), rgba(16, 26, 32, 0.82));
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.todo-card.todo-completed .todo-title {
+  text-decoration: line-through;
+  color: rgba(248, 250, 252, 0.58);
+}
+
+/* Red contour triggered by TodoPipe when end_date < 2 days */
+.todo-card.todo-urgent-border {
+  border: 2px solid #ef4444;
+  background: linear-gradient(135deg, rgba(65, 20, 38, 0.72), rgba(25, 15, 34, 0.9));
+}
+
+.todo-card-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.status-badge-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.status-badge-btn.is-done {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.42);
+}
+
+.status-badge-btn:hover { transform: scale(1.08); }
+
+.todo-card-content { flex: 1; min-width: 0; cursor: pointer; }
+
+.todo-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.25rem;
+}
+
+.todo-title { font-size: 1.08rem; font-weight: 700; color: #f8fafc; }
+
+.due-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(99, 102, 241, 0.2);
+  color: #c7d2fe;
+}
+
+.due-pill-urgent {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fecaca;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.due-pill-done { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
+
+.todo-desc-preview {
+  font-size: 0.88rem;
+  color: rgba(226, 232, 240, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.todo-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.76rem;
+  color: rgba(148, 163, 184, 0.85);
+}
+
+.todo-actions { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
+
+.action-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.action-detail:hover { background: rgba(99, 102, 241, 0.28); border-color: #818cf8; color: #fff; transform: translateY(-2px); }
+.action-edit:hover { background: rgba(236, 72, 153, 0.28); border-color: #f472b6; color: #fff; transform: translateY(-2px); }
+.action-delete:hover { background: rgba(239, 68, 68, 0.28); border-color: #f87171; color: #fff; transform: translateY(-2px); }
+
+.empty-state-card {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border-radius: 22px;
+  background: rgba(22, 18, 40, 0.7);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.empty-orb {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(99, 102, 241, 0.25));
+  color: #f472b6;
+}
+
+.text-muted-aurora { color: rgba(226, 232, 240, 0.68); }
+
+.todo-skeleton {
+  height: 86px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes cardSlideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 768px) {
+  .todo-card { flex-direction: column; align-items: stretch; }
+  .todo-actions { justify-content: flex-end; }
+}
