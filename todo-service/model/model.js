@@ -21,6 +21,12 @@ const todoSchema = new mongoose.Schema({
     end_date: {
         type: Date,
     
+    },
+    userLogin: {
+        type: String,
+        trim: true,
+        lowercase: true,
+        default: null
     }
 })
 const Todo = mongoose.model("Todo", todoSchema);

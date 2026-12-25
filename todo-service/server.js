@@ -8,7 +8,11 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 
 
-app.use(cors());
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-auth-token']
+}));
 app.use(bodyParser.json());
 
 app.get("/", (req, res) => {

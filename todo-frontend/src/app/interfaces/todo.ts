@@ -5,4 +5,5 @@ export interface Todo {
     creation_date: Date;
     end_date: Date;
     done: boolean;
+    userLogin?: string;
 }

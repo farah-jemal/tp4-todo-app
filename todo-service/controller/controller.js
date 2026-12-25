@@ -2,15 +2,28 @@ const express = require('express');
 const mongoose = require('mongoose');
 const router = express.Router();
 const Todo = require('../model/model');
+const User = require('../model/user.model');
 
-//aficher tous les todos
+async function getAuthenticatedUser(req) {
+    const authHeader = req.headers['authorization'] || '';
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const token = (req.headers['x-auth-token'] || bearerToken || '').toString().trim();
+    if (!token) {
+        return null;
+    }
+    return User.findOne({ token });
+}
+
+//aficher tous les todos (filtrés par utilisateur si un token est fourni)
 router.get('/todos', async (req, res) => {
     try {
-        const todos = await Todo.find();                
+        const user = await getAuthenticatedUser(req);
+        const query = user ? { userLogin: user.login } : {};
+        const todos = await Todo.find(query);
         res.json(todos);
     } catch (err) {
         res.status(500).json({ message: err.message });
-    }   
+    }
 
 });
 //afficher un todo par son identifiant
@@ -19,9 +32,13 @@ router.get('/todos/:id', async (req, res) => {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(404).json({ message: 'Todo not found' });
         }
+        const user = await getAuthenticatedUser(req);
         const todo = await Todo.findById(req.params.id);
         if (!todo) {
             return res.status(404).json({ message: 'Todo not found' });
+        }
+        if (user && todo.userLogin && todo.userLogin !== user.login) {
+            return res.status(403).json({ message: 'Access denied' });
         }
         res.json(todo);
     } catch (err) {
@@ -30,26 +47,32 @@ router.get('/todos/:id', async (req, res) => {
 });
 //creer un nouveau todo
 router.post('/todos/new', async (req, res) => {
-    const todo = new Todo({
-        name: req.body.name,
-        description: req.body.description,
-        done: req.body.done,
-        creation_date: req.body.creation_date,
-        end_date: req.body.end_date
-    });
     try {
+        const user = await getAuthenticatedUser(req);
+        const todo = new Todo({
+            name: req.body.name,
+            description: req.body.description,
+            done: req.body.done,
+            creation_date: req.body.creation_date,
+            end_date: req.body.end_date,
+            userLogin: user ? user.login : (req.body.userLogin || null)
+        });
         const newTodo = await todo.save();
         res.status(201).json(newTodo);
     } catch (err) {
         res.status(400).json({ message: err.message });
     }
-    });
+});
 // Supprimer un todo
 router.delete('/todos/delete/:id', async (req, res) => {
     try {
+        const user = await getAuthenticatedUser(req);
         const todo = await Todo.findById(req.params.id);
         if (!todo) {
             return res.status(404).json({ message: 'Todo not found' });
+        }
+        if (user && todo.userLogin && todo.userLogin !== user.login) {
+            return res.status(403).json({ message: 'Access denied' });
         }
         await todo.deleteOne();
         res.json({ message: 'Todo deleted successfully' });
@@ -61,15 +84,20 @@ router.delete('/todos/delete/:id', async (req, res) => {
 /// Mettre à jour un todo
 router.put('/todos/update/:id', async (req, res) => {
     try {
+        const user = await getAuthenticatedUser(req);
         const todo = await Todo.findById(req.params.id);
         if (!todo) {
             return res.status(404).json({ message: 'Todo not found' });
+        }
+        if (user && todo.userLogin && todo.userLogin !== user.login) {
+            return res.status(403).json({ message: 'Access denied' });
         }
         todo.name = req.body.name ?? todo.name;
         todo.description = req.body.description ?? todo.description;
         todo.done = req.body.done ?? todo.done;
         todo.creation_date = req.body.creation_date ?? todo.creation_date;
         todo.end_date = req.body.end_date ?? todo.end_date;
+        todo.userLogin = req.body.userLogin ?? todo.userLogin ?? (user ? user.login : null);
         const updatedTodo = await todo.save();
         res.json(updatedTodo);
     } catch (err) {

@@ -58,6 +58,7 @@ export class HeadBar {
 
   goToSignIn() {
     if (this.authService.isAuthenticated()) {
+      this.todoService.syncCounts([]);
       this.authService.logout();
     } else {
       this.router.navigate(['/sign-in']);
