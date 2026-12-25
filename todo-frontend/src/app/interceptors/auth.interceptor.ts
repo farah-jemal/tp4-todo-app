@@ -6,7 +6,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   const token = localStorage.getItem('token');
-  if (token && req.url.includes('/todos')) {
+  if (token && (req.url.includes('/todos') || req.url.includes('/notifications'))) {
     const cloned = req.clone({
       setHeaders: {
         'x-auth-token': token,

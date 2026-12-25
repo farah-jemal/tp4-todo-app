@@ -27,6 +27,18 @@ const todoSchema = new mongoose.Schema({
         trim: true,
         lowercase: true,
         default: null
+    },
+    notified48h: {
+        type: Boolean,
+        default: false
+    },
+    notified24h: {
+        type: Boolean,
+        default: false
+    },
+    lastNotifiedAt: {
+        type: Date,
+        default: null
     }
 })
 const Todo = mongoose.model("Todo", todoSchema);

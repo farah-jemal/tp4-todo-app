@@ -10,9 +10,10 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { AuthService } from '../../services/auth.service';
 import { TodoService } from '../../services/todo.service';
+import { NotificationCenter } from '../notification-center/notification-center';
 
 @Component({
-  imports: [FontAwesomeModule],
+  imports: [FontAwesomeModule, NotificationCenter],
   selector: 'app-head-bar',
   styleUrl: './head-bar.css',
   templateUrl: './head-bar.html',

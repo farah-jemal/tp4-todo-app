@@ -4,6 +4,8 @@ const port = process.env.PORT || 3000;
 const db = require("./db/db");
 const todoRouter = require("./controller/controller");
 const authRouter = require("./controller/auth.controller");
+const { router: notificationRouter, processDeadlinesForUsers } = require("./controller/notification.controller");
+const User = require("./model/user.model");
 const cors = require('cors');
 const bodyParser = require('body-parser');
 
@@ -11,7 +13,7 @@ const bodyParser = require('body-parser');
 app.use(cors({
   origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-auth-token']
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-auth-token', 'x-cron-secret']
 }));
 app.use(bodyParser.json());
 
@@ -21,6 +23,22 @@ app.get("/", (req, res) => {
 
 app.use("/", todoRouter);
 app.use("/auth", authRouter);
+app.use("/notifications", notificationRouter);
+
+// Vérification automatique horaire lorsque le serveur est actif et BREVO_API_KEY est configurée
+if (process.env.BREVO_API_KEY) {
+  setInterval(async () => {
+    try {
+      const users = await User.find();
+      const summary = await processDeadlinesForUsers(users);
+      if (summary.emailsSent > 0) {
+        console.log("[AUTO-REMINDER]", summary);
+      }
+    } catch (err) {
+      console.error("[AUTO-REMINDER ERROR]", err.message);
+    }
+  }, 60 * 60 * 1000);
+}
 
 
 app.listen(port, () => {

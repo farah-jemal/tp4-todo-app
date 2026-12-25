@@ -92,11 +92,17 @@ router.put('/todos/update/:id', async (req, res) => {
         if (user && todo.userLogin && todo.userLogin !== user.login) {
             return res.status(403).json({ message: 'Access denied' });
         }
+        const prevEndTime = todo.end_date ? new Date(todo.end_date).getTime() : null;
         todo.name = req.body.name ?? todo.name;
         todo.description = req.body.description ?? todo.description;
         todo.done = req.body.done ?? todo.done;
         todo.creation_date = req.body.creation_date ?? todo.creation_date;
         todo.end_date = req.body.end_date ?? todo.end_date;
+        const nextEndTime = todo.end_date ? new Date(todo.end_date).getTime() : null;
+        if (prevEndTime !== nextEndTime) {
+            todo.notified48h = false;
+            todo.notified24h = false;
+        }
         todo.userLogin = req.body.userLogin ?? todo.userLogin ?? (user ? user.login : null);
         const updatedTodo = await todo.save();
         res.json(updatedTodo);

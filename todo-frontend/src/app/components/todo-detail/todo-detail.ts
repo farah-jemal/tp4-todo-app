@@ -6,10 +6,12 @@ import {
   faCalendarPlus,
   faCheck,
   faClock,
+  faEnvelope,
   faPenToSquare,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { Todo } from '../../interfaces/todo';
+import { NotificationService } from '../../services/notification.service';
 import { TodoService } from '../../services/todo.service';
 
 @Component({
@@ -21,6 +23,7 @@ import { TodoService } from '../../services/todo.service';
 })
 export class TodoDetail {
   private todoService = inject(TodoService);
+  private notificationService = inject(NotificationService);
 
   @Input() todo: Todo | null = null;
   @Output() closeModal = new EventEmitter<void>();
@@ -28,6 +31,8 @@ export class TodoDetail {
   @Output() editRequested = new EventEmitter<Todo>();
 
   isUpdating = signal(false);
+  isSendingEmail = signal(false);
+  emailStatus = signal<string | null>(null);
 
   faCheck = faCheck;
   faXmark = faXmark;
@@ -35,6 +40,7 @@ export class TodoDetail {
   faCalendarCheck = faCalendarCheck;
   faPenToSquare = faPenToSquare;
   faClock = faClock;
+  faEnvelope = faEnvelope;
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
@@ -59,6 +65,28 @@ export class TodoDetail {
       },
       error: () => {
         this.isUpdating.set(false);
+      },
+    });
+  }
+
+  sendEmailReminder(): void {
+    if (!this.todo || this.isSendingEmail()) {
+      return;
+    }
+    this.isSendingEmail.set(true);
+    this.emailStatus.set(null);
+    this.notificationService.sendTodoReminder(this.todo._id).subscribe({
+      next: (res) => {
+        this.isSendingEmail.set(false);
+        this.emailStatus.set(res.message);
+        if (res.todo) {
+          this.todo = res.todo;
+          this.todoUpdated.emit(res.todo);
+        }
+      },
+      error: (err) => {
+        this.isSendingEmail.set(false);
+        this.emailStatus.set(err?.error?.message || 'Unable to send reminder email.');
       },
     });
   }

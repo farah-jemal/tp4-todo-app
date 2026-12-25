@@ -1,0 +1,165 @@
+<div class="notif-anchor">
+  <button
+    type="button"
+    class="btn btn-dark notif-bell-btn"
+    (click)="togglePanel()"
+    [class.has-urgent]="urgentTodos().length > 0"
+    aria-label="Deadline email notifications"
+    title="Deadline Alerts & Email Preferences"
+  >
+    <fa-icon [icon]="faBell"></fa-icon>
+    @if (urgentTodos().length > 0) {
+      <span class="notif-badge">{{ urgentTodos().length }}</span>
+    }
+  </button>
+
+  @if (isOpen()) {
+    <div class="notif-popover" (click)="$event.stopPropagation()">
+      <div class="notif-popover-header">
+        <div>
+          <span class="notif-kicker">Deadline &amp; Email Center</span>
+          <div class="notif-target-line">
+            <fa-icon [icon]="faEnvelope" class="me-1"></fa-icon>
+            <span>{{ effectiveEmail() || 'No email configured' }}</span>
+          </div>
+        </div>
+        <button type="button" class="notif-close-x" (click)="isOpen.set(false)" aria-label="Close">
+          <fa-icon [icon]="faXmark"></fa-icon>
+        </button>
+      </div>
+
+      <div class="notif-tabs">
+        <button
+          type="button"
+          class="notif-tab"
+          [class.active]="activeTab() === 'alerts'"
+          (click)="switchTab('alerts')"
+        >
+          <fa-icon [icon]="faFire" class="me-1"></fa-icon>
+          Alerts ({{ urgentTodos().length }})
+        </button>
+        <button
+          type="button"
+          class="notif-tab"
+          [class.active]="activeTab() === 'settings'"
+          (click)="switchTab('settings')"
+        >
+          <fa-icon [icon]="faGear" class="me-1"></fa-icon>
+          Email Rules
+        </button>
+      </div>
+
+      @if (feedback()) {
+        <div class="notif-feedback" [ngClass]="'fb-' + feedback()!.kind">
+          {{ feedback()!.text }}
+        </div>
+      }
+
+      @if (activeTab() === 'alerts') {
+        <div class="notif-body">
+          @if (urgentTodos().length === 0) {
+            <div class="notif-empty">
+              <fa-icon [icon]="faClock" class="mb-2 d-block mx-auto"></fa-icon>
+              No pending deadlines within 48h.
+            </div>
+          } @else {
+            <div class="notif-list">
+              @for (todo of urgentTodos(); track todo._id) {
+                <div class="notif-item">
+                  <div class="notif-item-info">
+                    <div class="notif-item-top">
+                      <span class="notif-item-title">{{ todo.name }}</span>
+                      <span class="notif-tag">{{ getUrgencyTag(todo) }}</span>
+                    </div>
+                    <div class="notif-item-meta">
+                      <span>Due {{ todo.end_date | date: 'MMM d, y' }}</span>
+                      @if (todo.notified24h || todo.notified48h) {
+                        <span class="sent-pill">
+                          <fa-icon [icon]="faCheck" class="me-1"></fa-icon>Notified
+                        </span>
+                      }
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="notif-send-btn"
+                    [disabled]="sendingTodoId() === todo._id"
+                    (click)="sendReminder(todo)"
+                    title="Send email reminder now"
+                  >
+                    <fa-icon
+                      [icon]="sendingTodoId() === todo._id ? faRotate : faPaperPlane"
+                      [class.fa-spin]="sendingTodoId() === todo._id"
+                    ></fa-icon>
+                  </button>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="notif-footer-actions">
+            <button
+              type="button"
+              class="btn btn-sm aurora-btn-primary w-100"
+              [disabled]="isBusy()"
+              (click)="runDeadlineCheck()"
+            >
+              <fa-icon [icon]="faPaperPlane" class="me-1"></fa-icon>
+              {{ isBusy() ? 'Checking...' : 'Check Deadlines & Send Due Emails' }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="notif-body">
+          @if (!emailConfigured()) {
+            <div class="notif-mode-hint">
+              Preview mode: add <code>BREVO_API_KEY</code> on Render to deliver real emails to Gmail.
+            </div>
+          }
+
+          <label class="pref-toggle-row">
+            <input type="checkbox" [(ngModel)]="emailEnabled" />
+            <span>Enable email notifications</span>
+          </label>
+          <label class="pref-toggle-row">
+            <input type="checkbox" [(ngModel)]="notify48h" [disabled]="!emailEnabled" />
+            <span>Remind 48 hours before deadline</span>
+          </label>
+          <label class="pref-toggle-row">
+            <input type="checkbox" [(ngModel)]="notify24h" [disabled]="!emailEnabled" />
+            <span>Urgent alert 24 hours before deadline</span>
+          </label>
+
+          <div class="mt-2">
+            <label class="aurora-label mb-1">Custom Recipient Email (optional)</label>
+            <input
+              type="email"
+              class="form-control aurora-input form-control-sm"
+              placeholder="Defaults to your account email"
+              [(ngModel)]="notificationEmail"
+            />
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            <button
+              type="button"
+              class="btn btn-sm aurora-btn-primary flex-fill"
+              [disabled]="isBusy() || isLoadingPrefs()"
+              (click)="savePreferences()"
+            >
+              Save Rules
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-light aurora-btn-ghost"
+              [disabled]="isBusy()"
+              (click)="sendTestEmail()"
+            >
+              Test Email
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

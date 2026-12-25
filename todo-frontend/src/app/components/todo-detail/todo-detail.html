@@ -69,9 +69,26 @@
           <span class="desc-label">Description</span>
           <p class="desc-content mb-0">{{ todo.description }}</p>
         </div>
+
+        @if (emailStatus()) {
+          <div class="aurora-alert-error mt-3" style="background: rgba(99, 102, 241, 0.16); border-color: rgba(129, 140, 248, 0.45); color: #e0e7ff;">
+            {{ emailStatus() }}
+          </div>
+        }
       </div>
 
-      <div class="aurora-modal-footer">
+      <div class="aurora-modal-footer flex-wrap">
+        @if (!todo.done) {
+          <button
+            type="button"
+            class="btn btn-outline-light aurora-btn-ghost me-auto"
+            [disabled]="isSendingEmail()"
+            (click)="sendEmailReminder()"
+          >
+            <fa-icon [icon]="faEnvelope" class="me-2"></fa-icon>
+            {{ isSendingEmail() ? 'Sending...' : 'Email Reminder' }}
+          </button>
+        }
         <button type="button" class="btn btn-outline-light aurora-btn-ghost" (click)="close()">
           Close
         </button>
