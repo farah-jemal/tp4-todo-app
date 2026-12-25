@@ -147,6 +147,14 @@ export class TodoList implements OnInit, OnDestroy {
     this.loadTodos();
 
     this.subscriptions.add(
+      this.authService.refreshProfile().subscribe({
+        error: () => {
+          // Ignore silent profile refresh errors if backend hasn't restarted yet
+        },
+      })
+    );
+
+    this.subscriptions.add(
       this.todoService.openNewModal$.subscribe(() => {
         this.showNewTodoModal();
       })

@@ -44,6 +44,19 @@ export class AuthService {
     );
   }
 
+  refreshProfile(): Observable<User> {
+    return this.http.get<User>(`${API_BASE_URL}/auth/me`).pipe(
+      tap((user) => {
+        if (user && user.login) {
+          localStorage.setItem(this.loginKey, user.login);
+          localStorage.setItem(this.nameKey, user.fullName || user.login);
+          this.currentLoginSignal.set(user.login);
+          this.currentNameSignal.set(user.fullName || user.login);
+        }
+      })
+    );
+  }
+
   private persistSession(user: User): void {
     if (user.token) {
       localStorage.setItem(this.tokenKey, user.token);

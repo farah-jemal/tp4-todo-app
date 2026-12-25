@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const router = express.Router();
 const User = require('../model/user.model');
 
-// Seed default TP4 user into MongoDB "users" collection if not already present
+// Seed default user into MongoDB "users" collection if not already present
 async function ensureDefaultUser() {
     try {
         const existing = await User.findOne({ login: 'mail@gmail.com' });
@@ -12,9 +12,9 @@ async function ensureDefaultUser() {
                 login: 'mail@gmail.com',
                 password: 'bingo',
                 token: 'ffo33dde',
-                fullName: 'TP4 Workspace User'
+                fullName: 'Test User'
             });
-            console.log('Seeded default TP4 user (mail@gmail.com)');
+            console.log('Seeded default user (mail@gmail.com)');
         }
     } catch (err) {
         console.error('Error seeding default user:', err.message);
@@ -54,7 +54,7 @@ router.post('/register', async (req, res) => {
     try {
         const login = (req.body.login || '').trim().toLowerCase();
         const password = req.body.password || '';
-        const fullName = (req.body.fullName || '').trim() || login.split('@')[0] || 'TP4 Member';
+        const fullName = (req.body.fullName || '').trim() || login.split('@')[0] || 'Workspace Member';
 
         if (!login || !password) {
             return res.status(400).json({ message: 'Login and password are required' });
@@ -74,6 +74,25 @@ router.post('/register', async (req, res) => {
             token: user.token,
             fullName: user.fullName
         });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+// Fetch current authenticated user profile (syncs fullName changes from MongoDB)
+router.get('/me', async (req, res) => {
+    try {
+        const authHeader = req.headers['authorization'] || '';
+        const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+        const token = (req.headers['x-auth-token'] || bearerToken || '').toString().trim();
+        if (!token) {
+            return res.status(401).json({ message: 'Authentication required' });
+        }
+        const user = await User.findOne({ token }, { password: 0 });
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        res.json(user);
     } catch (err) {
         res.status(500).json({ message: err.message });
     }

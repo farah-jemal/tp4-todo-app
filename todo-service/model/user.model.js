@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema({
     },
     fullName: {
         type: String,
-        default: "TP4 Member"
+        default: "Workspace Member"
     },
     notificationPrefs: {
         emailEnabled: { type: Boolean, default: true },
