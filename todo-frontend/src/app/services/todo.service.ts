@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, Subject, tap } from 'rxjs';
+import { API_BASE_URL } from '../../environments/api';
 import { Todo } from '../interfaces/todo';
 
 @Injectable({
@@ -8,7 +9,7 @@ import { Todo } from '../interfaces/todo';
 })
 export class TodoService {
   private http = inject(HttpClient);
-  private apiUrl = '/todos';
+  private apiUrl = `${API_BASE_URL}/todos`;
 
   private openNewModalSubject = new Subject<void>();
   openNewModal$ = this.openNewModalSubject.asObservable();

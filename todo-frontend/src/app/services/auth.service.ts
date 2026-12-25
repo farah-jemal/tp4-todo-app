@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
+import { API_BASE_URL } from '../../environments/api';
 import { User } from '../interfaces/user';
 
 @Injectable({
@@ -32,13 +33,13 @@ export class AuthService {
   }
 
   login(login: string, password: string): Observable<User> {
-    return this.http.post<User>('/auth/login', { login, password }).pipe(
+    return this.http.post<User>(`${API_BASE_URL}/auth/login`, { login, password }).pipe(
       tap((user) => this.persistSession(user))
     );
   }
 
   register(login: string, password: string, fullName?: string): Observable<User> {
-    return this.http.post<User>('/auth/register', { login, password, fullName }).pipe(
+    return this.http.post<User>(`${API_BASE_URL}/auth/register`, { login, password, fullName }).pipe(
       tap((user) => this.persistSession(user))
     );
   }
