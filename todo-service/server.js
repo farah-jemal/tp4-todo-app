@@ -26,19 +26,22 @@ app.use("/", todoRouter);
 app.use("/auth", authRouter);
 app.use("/notifications", notificationRouter);
 
-// Vérification automatique horaire lorsque le serveur est actif et RESEND_API_KEY est configurée
-if (isMailerConfigured()) {
-  setInterval(async () => {
-    try {
-      const users = await User.find();
-      const summary = await processDeadlinesForUsers(users);
-      if (summary.emailsSent > 0) {
-        console.log("[AUTO-REMINDER]", summary);
-      }
-    } catch (err) {
-      console.error("[AUTO-REMINDER ERROR]", err.message);
+// Vérification automatique au démarrage (10s) puis toutes les 15 minutes lorsque le serveur est actif
+async function runScheduledReminders() {
+  try {
+    const users = await User.find();
+    const summary = await processDeadlinesForUsers(users);
+    if (summary.emailsSent > 0) {
+      console.log("[AUTO-REMINDER]", summary);
     }
-  }, 60 * 60 * 1000);
+  } catch (err) {
+    console.error("[AUTO-REMINDER ERROR]", err.message);
+  }
+}
+
+if (isMailerConfigured()) {
+  setTimeout(runScheduledReminders, 10 * 1000);
+  setInterval(runScheduledReminders, 15 * 60 * 1000);
 }
 
 

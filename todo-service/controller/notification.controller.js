@@ -216,7 +216,7 @@ router.post('/test', async (req, res) => {
         const result = await sendNotificationEmail({
             toEmail,
             toName: user.fullName || user.login,
-            subject: `🔔 Test Rappel Deadline : ${sampleTodo.name}`,
+            subject: `⏰ Test Rappel Deadline : ${sampleTodo.name}`,
             htmlContent
         });
 

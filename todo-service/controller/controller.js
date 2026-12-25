@@ -3,6 +3,23 @@ const mongoose = require('mongoose');
 const router = express.Router();
 const Todo = require('../model/model');
 const User = require('../model/user.model');
+const { processDeadlinesForUsers } = require('./notification.controller');
+const { isMailerConfigured } = require('../services/mailer.service');
+
+function triggerUserDeadlineCheck(user) {
+    if (!user || !isMailerConfigured()) {
+        return;
+    }
+    processDeadlinesForUsers([user])
+        .then((summary) => {
+            if (summary.emailsSent > 0) {
+                console.log('[AUTO-REMINDER ON SAVE]', user.login, summary);
+            }
+        })
+        .catch((err) => {
+            console.error('[AUTO-REMINDER ON SAVE ERROR]', err.message);
+        });
+}
 
 async function getAuthenticatedUser(req) {
     const authHeader = req.headers['authorization'] || '';
@@ -59,6 +76,7 @@ router.post('/todos/new', async (req, res) => {
         });
         const newTodo = await todo.save();
         res.status(201).json(newTodo);
+        triggerUserDeadlineCheck(user);
     } catch (err) {
         res.status(400).json({ message: err.message });
     }
@@ -106,6 +124,9 @@ router.put('/todos/update/:id', async (req, res) => {
         todo.userLogin = req.body.userLogin ?? todo.userLogin ?? (user ? user.login : null);
         const updatedTodo = await todo.save();
         res.json(updatedTodo);
+        if (!updatedTodo.done) {
+            triggerUserDeadlineCheck(user);
+        }
     } catch (err) {
         res.status(500).json({ message: err.message });
     }

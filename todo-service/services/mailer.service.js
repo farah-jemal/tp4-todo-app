@@ -122,10 +122,18 @@ async function sendViaGoogleAppsScript({ toEmail, subject, htmlContent }) {
         parsed = null;
     }
 
-    if (!response.ok || (parsed && parsed.ok === false)) {
-        throw new Error(
-            (parsed && parsed.error) || `Google Apps Script error (${response.status})`
-        );
+    if (!response.ok || !parsed || parsed.ok !== true) {
+        let reason = parsed && parsed.error ? parsed.error : "";
+        if (!reason) {
+            if (text.includes("ServiceLogin") || text.includes("accounts.google.com")) {
+                reason = "Google Apps Script demande une connexion : vérifiez que « Qui a accès » est bien réglé sur « Tout le monde » et redéployez.";
+            } else if (text.includes("doPost")) {
+                reason = "Fonction doPost introuvable : sauvegardez Code.gs (Ctrl+S) puis faites Nouveau déploiement sur Google Apps Script.";
+            } else {
+                reason = `Réponse inattendue de Google Apps Script (HTTP ${response.status}). Vérifiez le déploiement Web App.`;
+            }
+        }
+        throw new Error(reason);
     }
 
     return {
