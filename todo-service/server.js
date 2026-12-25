@@ -5,6 +5,7 @@ const db = require("./db/db");
 const todoRouter = require("./controller/controller");
 const authRouter = require("./controller/auth.controller");
 const { router: notificationRouter, processDeadlinesForUsers } = require("./controller/notification.controller");
+const { isMailerConfigured } = require("./services/mailer.service");
 const User = require("./model/user.model");
 const cors = require('cors');
 const bodyParser = require('body-parser');
@@ -25,8 +26,8 @@ app.use("/", todoRouter);
 app.use("/auth", authRouter);
 app.use("/notifications", notificationRouter);
 
-// Vérification automatique horaire lorsque le serveur est actif et BREVO_API_KEY est configurée
-if (process.env.BREVO_API_KEY) {
+// Vérification automatique horaire lorsque le serveur est actif et RESEND_API_KEY est configurée
+if (isMailerConfigured()) {
   setInterval(async () => {
     try {
       const users = await User.find();

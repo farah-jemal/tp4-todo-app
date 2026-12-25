@@ -3,7 +3,11 @@ const mongoose = require('mongoose');
 const router = express.Router();
 const Todo = require('../model/model');
 const User = require('../model/user.model');
-const { buildDeadlineEmailHtml, sendEmailViaBrevo } = require('../services/mailer.service');
+const {
+    isMailerConfigured,
+    buildDeadlineEmailHtml,
+    sendNotificationEmail
+} = require('../services/mailer.service');
 
 async function getAuthenticatedUser(req) {
     const authHeader = req.headers['authorization'] || '';
@@ -40,7 +44,7 @@ async function processDeadlinesForUsers(usersList) {
     const now = Date.now();
     let emailsSent = 0;
     let tasksMatched = 0;
-    let lastMode = process.env.BREVO_API_KEY ? 'brevo' : 'preview';
+    let lastMode = process.env.RESEND_API_KEY ? 'resend' : process.env.BREVO_API_KEY ? 'brevo' : 'preview';
 
     for (const user of usersList) {
         const prefs = normalizePrefs(user);
@@ -96,7 +100,7 @@ async function processDeadlinesForUsers(usersList) {
             badgeLabel: 'Alerte Automatique'
         });
 
-        const result = await sendEmailViaBrevo({
+        const result = await sendNotificationEmail({
             toEmail,
             toName: user.fullName || user.login,
             subject,
@@ -137,7 +141,7 @@ router.get('/preferences', async (req, res) => {
         res.json({
             prefs: normalizePrefs(user),
             effectiveEmail: getEffectiveEmail(user),
-            emailConfigured: Boolean(process.env.BREVO_API_KEY)
+            emailConfigured: isMailerConfigured()
         });
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -167,7 +171,7 @@ router.put('/preferences', async (req, res) => {
         res.json({
             prefs: normalizePrefs(user),
             effectiveEmail: getEffectiveEmail(user),
-            emailConfigured: Boolean(process.env.BREVO_API_KEY)
+            emailConfigured: isMailerConfigured()
         });
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -208,7 +212,7 @@ router.post('/test', async (req, res) => {
             badgeLabel: 'Test de Notification'
         });
 
-        const result = await sendEmailViaBrevo({
+        const result = await sendNotificationEmail({
             toEmail,
             toName: user.fullName || user.login,
             subject: `🔔 Test Rappel Deadline : ${sampleTodo.name}`,
@@ -220,7 +224,7 @@ router.post('/test', async (req, res) => {
             toEmail,
             message: result.sent
                 ? `E-mail de test envoyé avec succès à ${toEmail} !`
-                : `Aperçu généré pour ${toEmail}. Ajoutez BREVO_API_KEY sur Render pour l'envoi réel.`
+                : `Aperçu généré pour ${toEmail}. Ajoutez RESEND_API_KEY sur Render pour l'envoi réel.`
         });
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -263,7 +267,7 @@ router.post('/send-reminder/:todoId', async (req, res) => {
             badgeLabel: 'Rappel Manuel'
         });
 
-        const result = await sendEmailViaBrevo({
+        const result = await sendNotificationEmail({
             toEmail,
             toName: user.fullName || user.login,
             subject: `⏰ Rappel (${urgencyLabel}) : ${todo.name}`,
@@ -287,7 +291,7 @@ router.post('/send-reminder/:todoId', async (req, res) => {
             todo,
             message: result.sent
                 ? `Rappel envoyé à ${toEmail} !`
-                : `Mode aperçu (${toEmail}) : configurez BREVO_API_KEY sur Render pour l'envoi réel.`
+                : `Mode aperçu (${toEmail}) : configurez RESEND_API_KEY sur Render pour l'envoi réel.`
         });
     } catch (err) {
         res.status(500).json({ message: err.message });

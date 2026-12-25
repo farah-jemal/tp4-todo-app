@@ -21,6 +21,10 @@ function formatDeadline(dateValue) {
     });
 }
 
+function isMailerConfigured() {
+    return Boolean(process.env.RESEND_API_KEY || process.env.BREVO_API_KEY);
+}
+
 function buildDeadlineEmailHtml({ recipientName, items, badgeLabel }) {
     const rowsHtml = items
         .map(({ todo, urgencyLabel, badgeColor }) => {
@@ -80,19 +84,40 @@ function buildDeadlineEmailHtml({ recipientName, items, badgeLabel }) {
     </html>`;
 }
 
-async function sendEmailViaBrevo({ toEmail, toName, subject, htmlContent }) {
+async function sendViaResend({ toEmail, subject, htmlContent }) {
+    const apiKey = process.env.RESEND_API_KEY;
+    const fromAddress = process.env.RESEND_FROM || "My Todo List <onboarding@resend.dev>";
+
+    const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            from: fromAddress,
+            to: [toEmail],
+            subject,
+            html: htmlContent
+        })
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(data.message || `Resend API error (${response.status})`);
+    }
+
+    return {
+        sent: true,
+        mode: "resend",
+        messageId: data.id || null
+    };
+}
+
+async function sendViaBrevo({ toEmail, toName, subject, htmlContent }) {
     const apiKey = process.env.BREVO_API_KEY;
     const senderEmail = process.env.SENDER_EMAIL || "farahjmal45@gmail.com";
     const senderName = process.env.SENDER_NAME || "My Todo List";
-
-    if (!apiKey) {
-        console.log(`[MAIL PREVIEW] To: ${toEmail} | Subject: ${subject}`);
-        return {
-            sent: false,
-            mode: "preview",
-            message: "BREVO_API_KEY non configurée sur le serveur (mode aperçu actif)."
-        };
-    }
 
     const response = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
@@ -122,7 +147,24 @@ async function sendEmailViaBrevo({ toEmail, toName, subject, htmlContent }) {
     };
 }
 
+async function sendNotificationEmail({ toEmail, toName, subject, htmlContent }) {
+    if (process.env.RESEND_API_KEY) {
+        return sendViaResend({ toEmail, subject, htmlContent });
+    }
+    if (process.env.BREVO_API_KEY) {
+        return sendViaBrevo({ toEmail, toName, subject, htmlContent });
+    }
+
+    console.log(`[MAIL PREVIEW] To: ${toEmail} | Subject: ${subject}`);
+    return {
+        sent: false,
+        mode: "preview",
+        message: "RESEND_API_KEY non configurée sur le serveur (mode aperçu actif)."
+    };
+}
+
 module.exports = {
+    isMailerConfigured,
     buildDeadlineEmailHtml,
-    sendEmailViaBrevo
+    sendNotificationEmail
 };
