@@ -34,7 +34,7 @@ jobs:
 
       - name: Build Angular for GitHub Pages
         working-directory: todo-frontend
-        run: npx ng build --configuration production --base-href "/${{ github.event.repository.name }}/"
+        run: npx ng build --configuration production --base-href "/"
 
       - name: Add SPA fallback and .nojekyll
         working-directory: todo-frontend/dist/todo-frontend/browser

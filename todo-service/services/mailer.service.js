@@ -1,4 +1,4 @@
-const APP_URL = process.env.FRONTEND_URL || "https://farah-jemal.github.io/tp4-todo-app/";
+const APP_URL = process.env.FRONTEND_URL || "https://workflow.farahjmal.me/";
 
 function escapeHtml(text) {
     return String(text || "")
