@@ -3,35 +3,35 @@
     <div class="auth-showcase-pane">
       <div class="showcase-badge">
         <fa-icon [icon]="faShieldHalved"></fa-icon>
-        <span>TP4 MEAN Security Gate</span>
+        <span>Private Cloud Workspace</span>
       </div>
 
       <h2 class="showcase-title">
         Organize your ideas with <span class="aurora-text">clarity &amp; velocity</span>.
       </h2>
       <p class="showcase-copy">
-        Protected by token-based session authorization and backed directly by your Express + MongoDB
-        <code>tododb</code> workspace.
+        Stay focused on what matters most with secure personal workspaces, smart deadline tracking,
+        and instant email reminders in one place.
       </p>
 
       <ul class="showcase-features">
         <li>
           <fa-icon [icon]="faCheckCircle"></fa-icon>
-          <span>Real-time CRUD synced with MongoDB Compass</span>
+          <span>Private, per-account task lists synced across devices</span>
         </li>
         <li>
           <fa-icon [icon]="faCheckCircle"></fa-icon>
-          <span>Deadline urgency detection via custom Angular Pipe</span>
+          <span>Visual urgency alerts for deadlines under 48 hours</span>
         </li>
         <li>
           <fa-icon [icon]="faCheckCircle"></fa-icon>
-          <span>Interactive hover elevation via custom <code>app-todo</code> Directive</span>
+          <span>Automated email reminders before tasks fall due</span>
         </li>
       </ul>
 
       <div class="demo-creds-box">
         <div class="demo-creds-header">
-          <span>Default TP4 Account</span>
+          <span>Demo Account</span>
           <button type="button" class="demo-fill-btn" (click)="fillDemoCredentials()">
             <fa-icon [icon]="faWandMagicSparkles" class="me-1"></fa-icon>
             Auto-fill
@@ -65,13 +65,13 @@
       </div>
 
       <h3 class="form-pane-title">
-        {{ mode() === 'login' ? 'Sign in to My Todo List' : 'Create your Workspace Account' }}
+        {{ mode() === 'login' ? 'Sign in to Workflow' : 'Create your Workspace Account' }}
       </h3>
       <p class="form-pane-subtitle">
         {{
           mode() === 'login'
-            ? 'Enter your credentials to unlock the todo workspace.'
-            : 'Register a new user in MongoDB tododb.users.'
+            ? 'Enter your credentials to access your personal workspace.'
+            : 'Set up your personal workspace and deadline alerts in seconds.'
         }}
       </p>
 

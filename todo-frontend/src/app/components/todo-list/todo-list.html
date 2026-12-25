@@ -16,10 +16,10 @@
   <div class="hero-dashboard-card mb-4">
     <div class="hero-main-row">
       <div class="hero-text-col">
-        <span class="hero-eyebrow">MEAN Stack Workspace · Live MongoDB Sync</span>
+        <span class="hero-eyebrow">Daily Focus · Cloud Synced</span>
         <h2 class="hero-heading">Welcome back, <span class="gradient-name">{{ userName() }}</span></h2>
         <p class="hero-subtext mb-0">
-          Hover any task for dynamic elevation, click the status badge to toggle completion, or inspect urgent deadlines highlighted in red.
+          Prioritize what matters, stay ahead of upcoming deadlines with automated email alerts, and keep your day effortlessly organized.
         </p>
       </div>
 
@@ -135,8 +135,8 @@
         class="action-icon-btn"
         (click)="refreshFromDb()"
         [disabled]="isRefreshing()"
-        title="Sync with MongoDB"
-        aria-label="Sync with MongoDB"
+        title="Sync workspace"
+        aria-label="Sync workspace"
       >
         <fa-icon [icon]="faRotate" [class.fa-spin]="isRefreshing()"></fa-icon>
       </button>
@@ -174,7 +174,7 @@
       <h3>No matching tasks found</h3>
       <p class="text-muted-aurora mb-3">
         @if (totalCount() === 0) {
-          Your workspace is clear. Create your first MongoDB task to get started!
+          Your workspace is clear. Create your first task to start organizing your day!
         } @else {
           Try adjusting your search or filter selection.
         }

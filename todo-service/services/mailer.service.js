@@ -69,7 +69,7 @@ function buildDeadlineEmailHtml({ recipientName, items, badgeLabel }) {
         <tr>
           <td style="padding:24px 28px;background:linear-gradient(120deg,#be185d,#7c3aed);">
             <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.82);margin-bottom:6px;">
-              My Todo List · ${escapeHtml(badgeLabel)}
+              Workflow · ${escapeHtml(badgeLabel)}
             </div>
             <h1 style="margin:0;font-size:22px;color:#ffffff;">Rappel d'échéance proche ⏰</h1>
           </td>
@@ -85,7 +85,7 @@ function buildDeadlineEmailHtml({ recipientName, items, badgeLabel }) {
             </table>
             <div style="text-align:center;margin-top:24px;">
               <a href="${APP_URL}" style="display:inline-block;padding:12px 26px;border-radius:12px;background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;">
-                Ouvrir My Todo List
+                Ouvrir Workflow
               </a>
             </div>
           </td>

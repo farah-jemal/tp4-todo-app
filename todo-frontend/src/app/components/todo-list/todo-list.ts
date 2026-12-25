@@ -202,11 +202,11 @@ export class TodoList implements OnInit, OnDestroy {
         this.todos.set(data);
         this.todoService.syncCounts(data);
         this.isRefreshing.set(false);
-        this.showToast('Synced with MongoDB!', 'info');
+        this.showToast('Workspace synced!', 'info');
       },
       error: () => {
         this.isRefreshing.set(false);
-        this.showToast('Failed to sync with MongoDB.', 'error');
+        this.showToast('Unable to sync tasks.', 'error');
       },
     });
   }
@@ -222,7 +222,7 @@ export class TodoList implements OnInit, OnDestroy {
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Could not load todos from server. Make sure todo-service (port 3000) and MongoDB are running.');
+        this.errorMessage.set('Could not load tasks right now. Please check your connection and try again.');
       },
     });
   }
@@ -309,7 +309,7 @@ export class TodoList implements OnInit, OnDestroy {
     this.todos.set(nextList);
     this.todoService.syncCounts(nextList);
     this.closeNewTodoModal();
-    this.showToast(`"${created.name}" created in MongoDB!`, 'success');
+    this.showToast(`"${created.name}" added to your workspace!`, 'success');
   }
 
   onTodoUpdated(updated: Todo): void {
