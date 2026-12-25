@@ -5,6 +5,7 @@ const Todo = require('../model/model');
 const User = require('../model/user.model');
 const {
     isMailerConfigured,
+    getMailerMode,
     buildDeadlineEmailHtml,
     sendNotificationEmail
 } = require('../services/mailer.service');
@@ -44,7 +45,7 @@ async function processDeadlinesForUsers(usersList) {
     const now = Date.now();
     let emailsSent = 0;
     let tasksMatched = 0;
-    let lastMode = process.env.RESEND_API_KEY ? 'resend' : process.env.BREVO_API_KEY ? 'brevo' : 'preview';
+    let lastMode = getMailerMode();
 
     for (const user of usersList) {
         const prefs = normalizePrefs(user);

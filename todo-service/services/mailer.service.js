@@ -22,7 +22,18 @@ function formatDeadline(dateValue) {
 }
 
 function isMailerConfigured() {
-    return Boolean(process.env.RESEND_API_KEY || process.env.BREVO_API_KEY);
+    return Boolean(
+        process.env.GOOGLE_SCRIPT_MAILER_URL ||
+        process.env.RESEND_API_KEY ||
+        process.env.BREVO_API_KEY
+    );
+}
+
+function getMailerMode() {
+    if (process.env.GOOGLE_SCRIPT_MAILER_URL) return "google-script";
+    if (process.env.RESEND_API_KEY) return "resend";
+    if (process.env.BREVO_API_KEY) return "brevo";
+    return "preview";
 }
 
 function buildDeadlineEmailHtml({ recipientName, items, badgeLabel }) {
@@ -82,6 +93,46 @@ function buildDeadlineEmailHtml({ recipientName, items, badgeLabel }) {
       </table>
     </body>
     </html>`;
+}
+
+async function sendViaGoogleAppsScript({ toEmail, subject, htmlContent }) {
+    const webhookUrl = process.env.GOOGLE_SCRIPT_MAILER_URL;
+    const secret = process.env.GOOGLE_SCRIPT_SECRET || "tp4-mail-secret-2026";
+
+    const response = await fetch(webhookUrl, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        redirect: "follow",
+        body: JSON.stringify({
+            secret,
+            to: toEmail,
+            subject,
+            html: htmlContent,
+            senderName: process.env.SENDER_NAME || "My Todo List"
+        })
+    });
+
+    const text = await response.text();
+    let parsed = null;
+    try {
+        parsed = JSON.parse(text);
+    } catch {
+        parsed = null;
+    }
+
+    if (!response.ok || (parsed && parsed.ok === false)) {
+        throw new Error(
+            (parsed && parsed.error) || `Google Apps Script error (${response.status})`
+        );
+    }
+
+    return {
+        sent: true,
+        mode: "google-script",
+        messageId: "gas-" + Date.now()
+    };
 }
 
 async function sendViaResend({ toEmail, subject, htmlContent }) {
@@ -148,6 +199,9 @@ async function sendViaBrevo({ toEmail, toName, subject, htmlContent }) {
 }
 
 async function sendNotificationEmail({ toEmail, toName, subject, htmlContent }) {
+    if (process.env.GOOGLE_SCRIPT_MAILER_URL) {
+        return sendViaGoogleAppsScript({ toEmail, subject, htmlContent });
+    }
     if (process.env.RESEND_API_KEY) {
         return sendViaResend({ toEmail, subject, htmlContent });
     }
@@ -159,12 +213,13 @@ async function sendNotificationEmail({ toEmail, toName, subject, htmlContent }) 
     return {
         sent: false,
         mode: "preview",
-        message: "RESEND_API_KEY non configurée sur le serveur (mode aperçu actif)."
+        message: "GOOGLE_SCRIPT_MAILER_URL ou RESEND_API_KEY non configurée sur le serveur."
     };
 }
 
 module.exports = {
     isMailerConfigured,
+    getMailerMode,
     buildDeadlineEmailHtml,
     sendNotificationEmail
 };
